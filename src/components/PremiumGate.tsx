@@ -17,7 +17,9 @@ export default function PremiumGate({ children, preview, blur = true, compact = 
   const { isPremium, user, loading } = useAuth();
   const { locale } = useLocale();
 
-  if (loading) return null;
+  // Hold some space while the session loads: returning null made the page
+  // jump when the gate (or the content) appeared (QA 2026-11).
+  if (loading) return <div className="skeleton h-24 rounded-2xl" aria-hidden="true" />;
   if (isPremium) return <>{children}</>;
 
   if (compact) {

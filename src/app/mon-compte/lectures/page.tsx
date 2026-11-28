@@ -9,6 +9,7 @@ import AccountTabs from "@/components/AccountTabs";
 import { readPendingPdf, clearPendingPdf } from "@/lib/pending-pdf";
 import { chartLinksFromFormData } from "@/lib/chartLink";
 import { CARTES_GRATUIT, CARTES_PREMIUM } from "@/lib/offre";
+import { deleteSavedChart } from "@/lib/savedChartsClient";
 
 interface SavedChart {
   id: string;
@@ -24,6 +25,7 @@ export default function LecturesPage() {
   const { locale } = useLocale();
   const [charts, setCharts] = useState<SavedChart[]>([]);
   const [chartsLoading, setChartsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [pendingProcessed, setPendingProcessed] = useState(false);
   const [toast, setToast] = useState<{ kind: "ok" | "err"; msg: string } | null>(null);
@@ -71,6 +73,7 @@ export default function LecturesPage() {
   const fetchCharts = useCallback(async () => {
     if (!user?.id) return;
     setChartsLoading(true);
+    setLoadFailed(false);
     try {
       const token = await getAccessToken();
       const res = await fetch(`/api/charts?userId=${user.id}`, {
@@ -79,9 +82,11 @@ export default function LecturesPage() {
       if (res.ok) {
         const data = await res.json();
         setCharts(data.charts || []);
+      } else {
+        setLoadFailed(true);
       }
     } catch {
-      /* ignore */
+      setLoadFailed(true);
     }
     setChartsLoading(false);
   }, [user?.id, getAccessToken]);
@@ -125,19 +130,10 @@ export default function LecturesPage() {
 
   const handleDelete = async (chart: SavedChart) => {
     if (!user?.id) return;
-    if (!confirm(locale === "fr" ? "Supprimer cette carte natale ?" : "Delete this natal chart?")) return;
     setBusyId(chart.id);
     try {
-      const token = await getAccessToken();
-      await fetch("/api/charts", {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ userId: user.id, chartId: chart.id }),
-      });
-      setCharts((prev) => prev.filter((c) => c.id !== chart.id));
+      const ok = await deleteSavedChart({ userId: user.id, chartId: chart.id, getToken: getAccessToken, locale });
+      if (ok) setCharts((prev) => prev.filter((c) => c.id !== chart.id));
     } finally {
       setBusyId(null);
     }
@@ -232,6 +228,16 @@ export default function LecturesPage() {
         {chartsLoading ? (
           <div className="glass p-8 text-center text-xs text-[var(--color-text-secondary)]">
             {locale === "fr" ? "Chargement…" : "Loading…"}
+          </div>
+        ) : loadFailed ? (
+          // A failed load must not look like "no charts yet" (QA 2026-11).
+          <div role="alert" className="glass p-8 text-center text-sm text-[var(--color-text-secondary)]">
+            {locale === "fr"
+              ? "Tes cartes n'ont pas pu être chargées. Elles sont en sécurité : c'est la connexion qui a flanché."
+              : "Your charts couldn't be loaded. They're safe: the connection failed."}{" "}
+            <button type="button" onClick={() => fetchCharts()} className="underline underline-offset-4 hover:text-[var(--color-text-primary)]">
+              {locale === "fr" ? "Réessayer" : "Try again"}
+            </button>
           </div>
         ) : charts.length === 0 ? (
           <div className="glass p-8 text-center">

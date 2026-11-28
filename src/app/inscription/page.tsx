@@ -44,6 +44,12 @@ function InscriptionInner() {
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    // 8, not 6 (QA 2026-11). Existing 6-character passwords keep working:
+    // this only applies to new accounts.
+    if (password.length < 8) {
+      setError(locale === "fr" ? "Choisis un mot de passe d'au moins 8 caractères." : "Choose a password of at least 8 characters.");
+      return;
+    }
     setLoading(true);
 
     const { data, error: err } = await supabase.auth.signUp({
@@ -109,7 +115,11 @@ function InscriptionInner() {
       provider: "google",
       options: { redirectTo: redirectUrl },
     });
-    if (err) setError(err.message);
+    if (err) {
+      // Google/Supabase messages are English and technical: log them, show ours.
+      console.error("[oauth]", err);
+      setError(locale === "fr" ? "La connexion avec Google n'a pas abouti. Réessaie, ou utilise ton courriel." : "Signing in with Google didn't work. Try again, or use your email.");
+    }
   };
 
   if (success) {
@@ -235,10 +245,11 @@ function InscriptionInner() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder={locale === "fr" ? "Mot de passe (6+ caractères)" : "Password (6+ characters)"}
+                placeholder={locale === "fr" ? "Mot de passe (8 caractères ou plus)" : "Password (8+ characters)"}
                 className="w-full glass-input"
                 required
-                minLength={6}
+                minLength={8}
+                autoComplete="new-password"
                 aria-label={locale === "fr" ? "Mot de passe" : "Password"}
               />
 

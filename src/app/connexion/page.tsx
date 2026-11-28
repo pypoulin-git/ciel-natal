@@ -42,7 +42,11 @@ function ConnexionInner() {
       provider: "google",
       options: { redirectTo },
     });
-    if (err) setError(err.message);
+    if (err) {
+      // Google/Supabase messages are English and technical: log them, show ours.
+      console.error("[oauth]", err);
+      setError(locale === "fr" ? "La connexion avec Google n'a pas abouti. Réessaie, ou utilise ton courriel." : "Signing in with Google didn't work. Try again, or use your email.");
+    }
   };
 
   return (
