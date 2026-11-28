@@ -4,7 +4,15 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import QuickChartForm from "@/components/QuickChartForm";
-import HeroWheel, { type HeroWheelInput } from "@/components/HeroWheel";
+import dynamic from "next/dynamic";
+import type { HeroWheelInput } from "@/components/HeroWheel";
+
+// The live wheel pulls in the ephemeris and the time-zone table (~90 KB):
+// loaded after first paint so the hero text isn't waiting on it (LCP).
+const HeroWheel = dynamic(() => import("@/components/HeroWheel"), {
+  ssr: false,
+  loading: () => <div className="mx-auto aspect-square w-full max-w-[420px]" aria-hidden="true" />,
+});
 import { encodeChartPayload } from "@/lib/chartLink";
 import Starfield from "@/components/Starfield";
 import SiteFooter from "@/components/SiteFooter";
