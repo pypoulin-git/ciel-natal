@@ -94,11 +94,11 @@
 :root[data-theme="light"] {
   --color-space-deep: #e9f1fb;           /* very pale sky blue */
   --color-space-card: #f5f9fe;
-  --color-accent-lavender: #6a5cae;      /* darkened for contrast on light bg */
-  --color-accent-gold: #b07d28;          /* deeper gold stays legible on pale bg */
+  --color-accent-lavender: #5b4da0;      /* AA on pale and tinted surfaces (was #6a5cae: 4.05:1 on lavender/15) */
+  --color-accent-gold: #8a5f14;          /* AA as small text (was #b07d28: 3.2:1) */
   --color-text-primary: #1a1828;         /* near-black, violet-tinted */
   --color-text-secondary: #45415e;
-  --color-text-muted: #6f6a8c;
+  --color-text-muted: #625d80;           /* was #6f6a8c: 4.47:1, just under AA */
   --color-glass-border: rgba(70, 60, 120, 0.16);
   --color-glass-bg: rgba(255, 255, 255, 0.6);
   --color-accent-rose: #b05f7c;
@@ -189,6 +189,22 @@ body::before {
   pointer-events: none;
   background: var(--ambient-wash);
 }
+
+/* Light theme: accent text at reduced opacity (eyebrows like
+   text-[var(--color-accent-gold)]/80) falls to 2.5–2.8:1 on the pale sky.
+   Now that light is the default on light-mode devices, render it opaque. */
+:root[data-theme="light"] [class*="text-[var(--color-accent-gold)]/"],
+:root[data-theme="light"] [class*="text-[var(--color-accent-lavender)]/"],
+:root[data-theme="light"] [class*="text-[var(--color-text-secondary)]/"] {
+  opacity: 1;
+}
+:root[data-theme="light"] [class*="text-[var(--color-accent-gold)]/"] { color: var(--color-accent-gold) !important; }
+:root[data-theme="light"] [class*="text-[var(--color-accent-lavender)]/"] { color: var(--color-accent-lavender) !important; }
+:root[data-theme="light"] [class*="text-[var(--color-text-secondary)]/"] { color: var(--color-text-secondary) !important; }
+
+/* Native controls (date pickers, scrollbars) follow the palette. */
+:root { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
 
 /* Headings never end on a lone word (QA 2026-11: 6 of 23 blog titles did). */
 h1, h2, h3 { text-wrap: balance; }

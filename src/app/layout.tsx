@@ -4,6 +4,7 @@ import { Fraunces, Inter, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import { LocaleProvider } from '@/lib/i18n'
 import { ThemeProvider } from '@/lib/theme'
+import { THEME_INIT_SCRIPT } from '@/lib/themeScript'
 import { AuthProvider } from '@/lib/auth-context'
 import TopNav from '@/components/TopNav'
 import MoonBanner from '@/components/MoonBanner'
@@ -65,10 +66,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `try{var l=localStorage.getItem("ciel-natal-locale");if(l)document.documentElement.lang=l}catch(e){}`,
           }}
         />
-        {/* Apply saved theme BEFORE paint to avoid a flash of the wrong palette. */}
+        {/* Saved theme, or the device's light/dark setting, applied BEFORE paint (no flash). */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("ciel-natal-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`,
+            __html: THEME_INIT_SCRIPT,
           }}
         />
         <script

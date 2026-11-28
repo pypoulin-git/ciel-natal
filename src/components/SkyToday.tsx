@@ -270,7 +270,7 @@ export default function SkyToday() {
         {fr ? SKY_EXPLAINERS.retro.fr : SKY_EXPLAINERS.retro.en}{' '}
         <Link
           href="/mercure-retrograde"
-          className="text-[var(--color-accent-lavender)] hover:underline whitespace-nowrap"
+          className="text-[var(--color-accent-lavender)] underline underline-offset-2 hover:no-underline whitespace-nowrap"
         >
           {fr ? 'Le guide sans panique →' : 'The no-panic guide →'}
         </Link>
