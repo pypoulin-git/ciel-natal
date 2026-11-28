@@ -57,7 +57,7 @@ export default function HeroWheel({ input, locale }: { input: HeroWheelInput; lo
 
   return (
     <figure className="mx-auto w-full max-w-[420px]">
-      <div className="aspect-square w-full" aria-hidden="true">
+      <div className="aspect-square w-full" aria-hidden="true" inert>
         {chart && <ZodiacWheel planets={chart.planets} ascendant={chart.ascendant} showAspects={false} />}
       </div>
       <figcaption className="mt-3 text-center text-xs text-[var(--color-text-secondary)]" aria-live="polite">

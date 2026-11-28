@@ -348,7 +348,14 @@ export default function SkyTicker() {
           onPointerCancel={endDrag}
           onMouseEnter={() => { paused.current = true }}
           onMouseLeave={() => { if (!drag.current) paused.current = false }}
-          className="relative flex-1 overflow-x-auto overflow-y-hidden cursor-grab active:cursor-grabbing touch-pan-y select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,transparent,black_24px,black_calc(100%-24px),transparent)]"
+          // Focusable so keyboard users can scroll it with the arrow keys (axe:
+          // scrollable-region-focusable); focusing it also pauses the motion.
+          tabIndex={0}
+          role="region"
+          aria-label={locale === 'fr' ? 'Le ciel en ce moment, défilant' : 'The sky right now, scrolling'}
+          onFocus={() => { paused.current = true }}
+          onBlur={() => { if (!drag.current) paused.current = false }}
+          className="relative flex-1 overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent-gold)] overflow-y-hidden cursor-grab active:cursor-grabbing touch-pan-y select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,transparent,black_24px,black_calc(100%-24px),transparent)]"
         >
           <div className="flex w-max">
             {/* Duplicated for a seamless loop. */}
