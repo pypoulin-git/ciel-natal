@@ -10,6 +10,11 @@ import BlogArticleContent from "./BlogArticleContent";
 /*  Static generation                                                  */
 /* ------------------------------------------------------------------ */
 
+// Every valid slug is generated at build time; anything else is a real 404.
+// (notFound() inside the page came too late: the root loading.tsx streams the
+// response, so unknown slugs answered 200 + noindex — a soft 404.)
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return articles.map((a) => ({ slug: a.slug }));
 }

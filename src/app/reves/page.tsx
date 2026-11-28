@@ -37,6 +37,8 @@ export default function RevesPage() {
   const [recent, setRecent] = useState<Dream[]>([])
   const [statDreams, setStatDreams] = useState<StatDream[]>([])
   const [dreamsLoading, setDreamsLoading] = useState(true)
+  // A failed load must not look like an empty journal (QA 2026-11).
+  const [loadFailed, setLoadFailed] = useState(false)
 
   const monthKey = `${year}-${String(month).padStart(2, '0')}`
   // Two years: the widest dashboard window is 12 months, and it compares
@@ -50,6 +52,7 @@ export default function RevesPage() {
       return
     }
     setDreamsLoading(true)
+    setLoadFailed(false)
     try {
       const [monthResult, recentResult, statsResult] = await Promise.all([
         listDreams(getAccessToken, monthKey),
@@ -60,7 +63,7 @@ export default function RevesPage() {
       setRecent(recentResult.dreams ?? [])
       setStatDreams(statsResult.dreams ?? [])
     } catch {
-      /* the page still works without the list */
+      setLoadFailed(true)
     } finally {
       setDreamsLoading(false)
     }
@@ -157,7 +160,17 @@ export default function RevesPage() {
                     </div>
                   )}
 
-                  {listedDreams.length > 0 ? (
+                  {loadFailed ? (
+                    <div role="alert" className="text-sm text-[var(--color-text-secondary)]">
+                      {label(
+                        "Ton journal n'a pas pu être chargé. Tes rêves sont en sécurité : c'est la connexion qui a flanché.",
+                        "Your journal couldn't be loaded. Your dreams are safe: the connection failed.",
+                      )}{' '}
+                      <button type="button" onClick={() => load()} className="underline underline-offset-4 hover:text-[var(--color-text-primary)]">
+                        {label('Réessayer', 'Try again')}
+                      </button>
+                    </div>
+                  ) : listedDreams.length > 0 ? (
                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                       {listedDreams.map((dream) => (
                         <DreamCard key={dream.id} dream={dream} locale={locale} />

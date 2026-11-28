@@ -13,15 +13,17 @@ import { useEffect } from "react";
 
 export default function GlobalError({
   error,
+  reset,
 }: {
   error: Error & { digest?: string };
+  reset?: () => void;
 }) {
   useEffect(() => {
     Sentry.captureException(error);
   }, [error]);
 
   return (
-    <html>
+    <html lang="fr">
       <body
         style={{
           margin: 0,
@@ -62,6 +64,23 @@ export default function GlobalError({
           >
             ← Retour à l&apos;accueil
           </a>
+          <button
+            type="button"
+            onClick={() => (reset ? reset() : window.location.reload())}
+            style={{
+              display: "inline-block",
+              marginLeft: "0.75rem",
+              padding: "0.75rem 1.5rem",
+              borderRadius: "0.5rem",
+              background: "transparent",
+              color: "#e8e6f0",
+              border: "1px solid rgba(232,230,240,0.3)",
+              fontSize: "0.9rem",
+              cursor: "pointer",
+            }}
+          >
+            Recharger
+          </button>
         </div>
       </body>
     </html>

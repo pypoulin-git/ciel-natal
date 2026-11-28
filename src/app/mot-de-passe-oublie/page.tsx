@@ -25,7 +25,7 @@ export default function ForgotPasswordPage() {
     });
 
     if (err) {
-      setError(fr ? "Une erreur est survenue. Vérifie ton email." : "An error occurred. Please check your email.");
+      setError(fr ? "Une erreur est survenue. Vérifie ton courriel." : "An error occurred. Please check your email.");
     } else {
       setSent(true);
     }

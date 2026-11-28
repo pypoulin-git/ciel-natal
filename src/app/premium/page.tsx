@@ -75,10 +75,13 @@ export default function PremiumPage() {
         if (parts.length === 0) parts.push(`HTTP ${res.status}`);
         const msg = parts.join(" — ");
         console.error("[checkout] failed:", data);
+        // Stripe/API detail stays in the console (and Sentry); people get a
+        // sentence they can act on (QA 2026-11: raw codes were shown).
+        console.error("[checkout] detail:", msg);
         setCheckoutError(
           locale === "fr"
-            ? `Le paiement n'a pas pu démarrer : ${msg}`
-            : `Could not start payment: ${msg}`
+            ? "Le paiement n'a pas pu démarrer. Réessaie dans un instant ; si ça continue, écris-nous par la page Contact."
+            : "Payment couldn't start. Try again in a moment; if it keeps happening, write to us through the Contact page."
         );
         return;
       }

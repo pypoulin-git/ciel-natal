@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n";
+import { deleteSavedChart } from "@/lib/savedChartsClient";
 
 interface SavedChart {
   id: string;
@@ -72,15 +73,8 @@ export default function SavedCharts({ onLoadChart, currentFormData, currentLabel
 
   const deleteChart = async (chartId: string) => {
     if (!user?.id) return;
-    try {
-      const token = await getAccessToken();
-      await fetch("/api/charts", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({ userId: user.id, chartId }),
-      });
-      setCharts((prev) => prev.filter((c) => c.id !== chartId));
-    } catch { /* ignore */ }
+    const ok = await deleteSavedChart({ userId: user.id, chartId, getToken: getAccessToken, locale });
+    if (ok) setCharts((prev) => prev.filter((c) => c.id !== chartId));
   };
 
   // Close the dropdown when the user clicks anywhere outside it. Without
@@ -125,7 +119,9 @@ export default function SavedCharts({ onLoadChart, currentFormData, currentLabel
         <div
           className="absolute bottom-full right-0 mb-2 w-72 rounded-2xl border border-[var(--color-glass-border)] shadow-2xl overflow-hidden z-50"
           style={{
-            background: "rgba(15, 15, 22, 0.98)",
+            // Theme token, not a hard-coded near-black: this menu was a dark
+            // slab in light mode.
+            background: "color-mix(in srgb, var(--color-space-card) 97%, transparent)",
             backdropFilter: "blur(24px)",
             WebkitBackdropFilter: "blur(24px)",
           }}
@@ -169,7 +165,10 @@ export default function SavedCharts({ onLoadChart, currentFormData, currentLabel
                 </button>
                 <button
                   onClick={() => deleteChart(chart.id)}
-                  className="opacity-0 group-hover:opacity-60 hover:opacity-100 transition p-1"
+                  // Visible at rest: an opacity-0 button can't be found by touch
+                  // or keyboard users (QA 2026-11).
+                  className="opacity-60 hover:opacity-100 focus-visible:opacity-100 transition w-8 h-8 inline-flex items-center justify-center rounded-full"
+                  aria-label={locale === "fr" ? `Supprimer ${chart.label}` : `Delete ${chart.label}`}
                   title={locale === "fr" ? "Supprimer" : "Delete"}
                 >
                   <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">

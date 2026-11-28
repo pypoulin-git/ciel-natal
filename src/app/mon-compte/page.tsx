@@ -10,6 +10,7 @@ import AccountTabs from "@/components/AccountTabs";
 import ThemeToggle from "@/components/ThemeToggle";
 import { chartLinksFromFormData } from "@/lib/chartLink";
 import { CARTES_PREMIUM } from "@/lib/offre";
+import { deleteSavedChart } from "@/lib/savedChartsClient";
 
 interface SavedChart {
   id: string;
@@ -62,22 +63,15 @@ export default function MonComptePage() {
 
   const deleteChart = async (chartId: string) => {
     if (!user?.id) return;
-    try {
-      const token = await getAccessToken();
-      await fetch("/api/charts", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({ userId: user.id, chartId }),
-      });
-      setCharts((prev) => prev.filter((c) => c.id !== chartId));
-    } catch { /* ignore */ }
+    const ok = await deleteSavedChart({ userId: user.id, chartId, getToken: getAccessToken, locale });
+    if (ok) setCharts((prev) => prev.filter((c) => c.id !== chartId));
   };
 
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
     setPasswordStatus("");
-    if (newPassword.length < 6) {
-      setPasswordStatus(label("Minimum 6 caractères.", "Minimum 6 characters."));
+    if (newPassword.length < 8) {
+      setPasswordStatus(label("Minimum 8 caractères.", "Minimum 8 characters."));
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -287,7 +281,7 @@ export default function MonComptePage() {
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder={label("Nouveau mot de passe", "New password")}
               className="w-full glass-input"
-              minLength={6}
+              minLength={8}
               autoComplete="new-password"
             />
             <input
@@ -296,7 +290,7 @@ export default function MonComptePage() {
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder={label("Confirmer le mot de passe", "Confirm password")}
               className="w-full glass-input"
-              minLength={6}
+              minLength={8}
               autoComplete="new-password"
             />
             <div className="flex items-center justify-between gap-3">
