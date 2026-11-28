@@ -39,7 +39,7 @@ export default function HomePortal() {
             style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--color-accent-lavender) 55%, transparent), transparent 70%)" }}
           />
           <div className="relative mx-auto max-w-6xl">
-            <div className="text-center animate-fade-in-up">
+            <div className="text-center animate-rise">
               <div
                 className="text-4xl md:text-5xl mb-4 text-[var(--color-accent-gold)] animate-pulse-glow"
                 style={{ filter: "drop-shadow(0 0 18px color-mix(in srgb, var(--color-accent-gold) 55%, transparent))" }}
@@ -60,7 +60,7 @@ export default function HomePortal() {
             </div>
 
             <div className="mt-10 grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14">
-              <div className="glass glow-lavender mx-auto w-full max-w-lg p-6 sm:p-8">
+              <div className="glass glass-smooth glow-lavender mx-auto w-full max-w-lg p-6 sm:p-8">
                 <QuickChartForm
                   locale={fr ? "fr" : "en"}
                   idPrefix="accueil"
