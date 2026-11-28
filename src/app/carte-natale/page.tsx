@@ -789,7 +789,7 @@ export default function Home() {
                 className="pointer-events-none absolute left-1/2 top-[30%] -translate-x-1/2 -translate-y-1/2 w-[520px] h-[520px] max-w-[90vw] rounded-full blur-3xl opacity-50"
                 style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--color-accent-lavender) 55%, transparent), transparent 70%)" }}
               />
-              <div className="relative animate-fade-in-up">
+              <div className="relative animate-rise">
                 <div
                   className="text-4xl md:text-5xl mb-4 text-[var(--color-accent-gold)] animate-pulse-glow"
                   style={{ filter: "drop-shadow(0 0 18px color-mix(in srgb, var(--color-accent-gold) 55%, transparent))" }}
@@ -816,7 +816,7 @@ export default function Home() {
                   </p>
                 ) : null}
 
-                <div className="glass glow-lavender mx-auto mt-8 w-full max-w-lg p-6 sm:p-8">
+                <div className="glass glass-smooth glow-lavender mx-auto mt-8 w-full max-w-lg p-6 sm:p-8">
                   <QuickChartForm
                     locale={locale === "fr" ? "fr" : "en"}
                     idPrefix="carte"

@@ -620,6 +620,24 @@ input[type="range"]:active::-moz-range-thumb {
   }
 }
 
+/* Hero entrance: movement only, never from opacity 0. Chrome leaves elements
+   that are invisible at first paint out of the LCP, so a faded-in hero made
+   a tiny banner label the LCP element (Lighthouse, 2026-11). */
+@keyframes riseIn {
+  from { transform: translateY(14px); }
+  to { transform: translateY(0); }
+}
+.animate-rise {
+  animation: riseIn 0.6s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise { animation: none; }
+}
+/* Large hero cards: same glass, without the grain layer. Lighthouse counts
+   that SVG texture as an image to load, which made the home form card the
+   LCP with a 2.6 s "load delay". */
+.glass-smooth::before { display: none; }
+
 .animate-fade-in-up {
   animation: fadeInUp 0.6s ease-out forwards;
 }
