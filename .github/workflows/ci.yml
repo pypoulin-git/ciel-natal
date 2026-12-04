@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [master]
 
+env:
+  NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key-for-ci
+  STRIPE_SECRET_KEY: sk_test_placeholder_for_ci
+  SKIP_ENV_VALIDATION: true
+
 jobs:
   quality:
     runs-on: ubuntu-latest
@@ -24,8 +30,39 @@ jobs:
 
       - name: Build
         run: npm run build
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key-for-ci
-          STRIPE_SECRET_KEY: sk_test_placeholder_for_ci
-          SKIP_ENV_VALIDATION: true
+
+  # End-to-end: a production build (`next start`) driven by Playwright —
+  # the birth-form journey, solar return, real 404s, SEO plumbing, the
+  # Premium comparison, the device-following theme, and axe (WCAG A/AA) in
+  # both themes. City search is stubbed; no external service is called.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build
+        run: npm run build
+
+      - name: End-to-end tests
+        run: npm run test:e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

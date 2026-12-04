@@ -101,7 +101,7 @@
   --color-text-muted: #625d80;           /* was #6f6a8c: 4.47:1, just under AA */
   --color-glass-border: rgba(70, 60, 120, 0.16);
   --color-glass-bg: rgba(255, 255, 255, 0.6);
-  --color-accent-rose: #b05f7c;
+  --color-accent-rose: #9a4868;           /* AA as small text on the pale sky (was #b05f7c) */
   --color-accent-rose-gold: #a67b3e;
 
   --color-sun: #c98a1e;
