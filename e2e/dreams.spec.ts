@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 /**
  * Journal de rêves — parcours visiteur (non connecté).
@@ -29,15 +29,13 @@ test.describe("Journal de rêves", () => {
     await expect(page.locator("a[href^='/inscription']").first()).toBeVisible();
   });
 
-  test("l'accueil expose le journal de rêves des deux côtés de l'offre", async ({ page }) => {
+  test("l'accueil expose le journal de rêves dans le comparatif", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("a[href='/reves']").first()).toBeVisible();
-    // Le registre manuel côté gratuit, l'IA côté Premium — les deux colonnes
-    // de la section « Gratuit pour tous » doivent mentionner les rêves.
-    await expect(page.getByRole("listitem").filter({ hasText: /noté à la main/i })).toBeVisible();
-    await expect(
-      page.getByRole("listitem").filter({ hasText: /interprétés par l'IA/i }),
-    ).toBeVisible();
+    // Dictation and AI analysis are Premium rows of the comparison table.
+    const table = page.getByRole("table");
+    await expect(table.getByRole("rowheader", { name: /Dicter ton rêve/ })).toBeVisible();
+    await expect(table.getByRole("rowheader", { name: /Analyse IA/ })).toBeVisible();
   });
 
   test("un rêve individuel n'est pas indexable", async ({ page }) => {
